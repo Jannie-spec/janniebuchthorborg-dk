@@ -41,7 +41,9 @@ def page(slug, title, desc, body, dark_top=False):
           "worksFor": [{"@type": "Hotel", "name": "Klippen Hotel", "url": "https://www.hotelklippen.com"},
                        {"@type": "BarOrPub", "name": "Jylkat", "url": "https://jylkat-bar.dk"},
                        {"@type": "Store", "name": "Førder", "url": "https://foerder.dk"},
-                       {"@type": "Hostel", "name": "Therns Hostel", "url": "https://therns.dk"}],
+                       {"@type": "Hostel", "name": "Therns Hostel", "url": "https://therns.dk"},
+                       {"@type": "Restaurant", "name": "Bistro La Roche", "url": "https://laroche.dk/"},
+                       {"@type": "ExerciseGym", "name": "Klippen Fitness", "url": "https://www.hotelklippen.com/fitness-gudhjem"}],
           "sameAs": [u for _, u in SOME]}
     robots = '<meta name="robots" content="noindex">\n' if BASE or slug == "404" else ""
     some = "".join(f'<li><a href="{u}" rel="me noopener">{n}</a></li>' for n, u in SOME)
@@ -101,6 +103,12 @@ PLACES = [
     dict(n="Jylkat", k="Baren ved havnen", img="https://jylkat-bar.dk/media/2026/09/Jylkat20aften20hygge20.jpg", alt="Aftenstemning på Jylkat i Gudhjem",
          d="En afslappet bar ved Gudhjem Havn med cocktails, vin og barmad – og musikbingo, når mørket falder på.",
          b="Besøg Jylkat", u="https://jylkat-bar.dk/"),
+    dict(n="Bistro La Roche", k="Den franske bistro", img=IMG + "klippen-terrasse.jpg", alt="Terrassen ved Bistro La Roche med udsigt over Østersøen",
+         d="Fransk bistro på klippen ved Grevens Dal med udsigt over havnen og Østersøen. Vi åbner med morgenmad i januar 2027, og alle er velkomne.",
+         b="Besøg La Roche", u="https://laroche.dk/"),
+    dict(n="Klippen Fitness", k="Fitnesscentret", img="https://static.wixstatic.com/media/5cff14_f9c2f0aec15341f59430b8a58cf47b9a~mv2.jpg/v1/fill/w_1000,h_750,q_85/klippen-fitness.jpg", alt="Klippen Fitness med half rack, kabeltræk og vægtbænk",
+         d="Nyt fitnesscenter i Gudhjem med half rack, frie vægte op til 30 kg og kondiudstyr fra Matrix. Åbner den 31. januar 2027.",
+         b="Se fitnesscentret", u="https://www.hotelklippen.com/fitness-gudhjem"),
     dict(n="Førder", k="Butik og reception", img="https://foerder.dk/onewebmedia/Udefra.jpg", alt="Førder i Brøddegade 28, Gudhjem",
          d="Butik med bornholmske varer i et gammelt bindingsværkshus – og fælles reception for alle stederne.",
          b="Besøg Førder", u="https://foerder.dk/"),
@@ -127,7 +135,8 @@ TIMELINE = [
     ("2025", "Skt. Jørgens Gaard og Jylkat", "Det gamle vandrerhjem bliver en del af Klippen Hotel, og Jylkat bliver baren ved havnen.", "https://jylkat-bar.dk/"),
     ("2026", "Founderbasen", "Sammen med Martin lancerer vi Founderbasen, en gratis service, hvor iværksættere finder en medstifter eller kompagnon.", "https://founderbasen.dk/"),
     ("2026", "Nyt liv i husene", "Hotellerne er renoveret, og AI er blevet en fast del af hverdagen. Vi bygger stadig videre.", ""),
-    ("2027", "Fitnesscenter og restaurant", "Et nyt fitnesscenter og en ny restaurant åbner i Gudhjem.", ""),
+    ("2027", "Bistro La Roche", "Huset på Grevens Dal bliver en fransk bistro med udsigt over havnen. Vi starter med morgenmad i januar.", "https://laroche.dk/"),
+    ("2027", "Klippen Fitness", "Et fitnesscenter med half rack og frie vægte åbner i Gudhjem den 31. januar.", "https://www.hotelklippen.com/fitness-gudhjem"),
 ]
 def tl_item(y, h, t, u):
     hh = f'<a href="{u}">{h}</a>' if u else h
@@ -246,7 +255,7 @@ OM = page("om-jannie", "Om Jannie – Jannie Buch Thorborg",
 {contact_band()}""")
 
 STEDER = page("mine-steder", "Mine steder – Jannie Buch Thorborg",
- "Stederne Jannie Buch Thorborg er med til at skabe på Bornholm: Klippen Hotel, baren Jylkat, butikken Førder og Therns Hostel i Gudhjem – og Amino, Capino og Saxis.",
+ "Stederne Jannie Buch Thorborg er med til at skabe på Bornholm: Klippen Hotel, Bistro La Roche, baren Jylkat, Klippen Fitness, butikken Førder og Therns Hostel i Gudhjem. Og Amino, Capino, Saxis og Founderbasen.",
  f"""<section class="phead"><div class="wrap">
 <h1>Stederne jeg er med til at skabe</h1>
 <p class="lede">Hvert sted har sit eget udtryk og sin egen historie. Det, de har til fælles, er at jeg udvikler dem sammen med mit team.</p>
