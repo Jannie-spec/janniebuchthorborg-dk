@@ -30,7 +30,7 @@ def L(path):
     return BASE + path
 
 
-def page(slug, title, desc, body, dark_top=False):
+def page(slug, title, desc, body, dark_top=False, og_type="profile", extra_ld=None):
     canon = DOMAIN + "/" + slug
     nav = "".join(f'<a href="{L("/" + s)}"{" aria-current=\"page\"" if s == slug else ""}>{n}</a>' for s, n in NAV)
     ld = {"@context": "https://schema.org", "@type": "Person", "@id": DOMAIN + "/#jannie", "name": "Jannie Buch Thorborg",
@@ -38,12 +38,11 @@ def page(slug, title, desc, body, dark_top=False):
           "description": "Iværksætter, IT-nørd og hotelejer på Bornholm.",
           "image": DOMAIN + IMG + "jannie-australien.jpg",
           "knowsAbout": ["Iværksætteri", "IT", "Netværk", "Digital markedsføring", "SEO", "AI", "Hoteldrift"],
-          "worksFor": [{"@type": "Hotel", "name": "Klippen Hotel", "url": "https://www.hotelklippen.com"},
-                       {"@type": "BarOrPub", "name": "Jylkat", "url": "https://jylkat-bar.dk"},
-                       {"@type": "Store", "name": "Førder", "url": "https://foerder.dk"},
-                       {"@type": "Hostel", "name": "Therns Hostel", "url": "https://therns.dk"},
-                       {"@type": "Restaurant", "name": "Bistro La Roche", "url": "https://laroche.dk/"},
-                       {"@type": "ExerciseGym", "name": "Klippen Fitness", "url": "https://www.hotelklippen.com/fitness-gudhjem"}],
+          # Organization i stedet for Hotel/Restaurant/Store: Google kræver adresse på de typer (rich results-fejl i Ahrefs 12/12)
+          "worksFor": [{"@type": "Organization", "name": n, "url": u} for n, u in [
+                       ("Klippen Hotel", "https://www.hotelklippen.com"), ("Jylkat", "https://jylkat-bar.dk"),
+                       ("Førder", "https://foerder.dk"), ("Therns Hostel", "https://therns.dk"),
+                       ("Bistro La Roche", "https://laroche.dk/"), ("Klippen Fitness", "https://www.hotelklippen.com/fitness-gudhjem")]],
           "sameAs": [u for _, u in SOME]}
     robots = '<meta name="robots" content="noindex">\n' if BASE or slug == "404" else ""
     some = "".join(f'<li><a href="{u}" rel="me noopener">{n}</a></li>' for n, u in SOME)
@@ -55,14 +54,16 @@ def page(slug, title, desc, body, dark_top=False):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 {robots}<link rel="canonical" href="{canon}">
-<meta property="og:type" content="profile"><meta property="og:site_name" content="Jannie Buch Thorborg">
+<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Jannie Buch Thorborg">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}">
 <meta property="og:image" content="{DOMAIN}{IMG}gudhjem-havn.jpg"><meta property="og:locale" content="da_DK">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@janniebuchace"><meta name="twitter:creator" content="@janniebuchace">
+<meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{DOMAIN}{IMG}gudhjem-havn.jpg">
 <meta name="theme-color" content="#22392c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322392c'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%23e6dccb' text-anchor='middle'%3EJB%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="{L('/assets/fonts/source-sans.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{L('/assets/site.css')}?v={VER}">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": [ld] + ([extra_ld] if extra_ld else [])} if extra_ld else ld, ensure_ascii=False)}</script>
 </head>
 <body{' class="dark-top"' if dark_top else ''}>
 <a class="skip" href="#indhold">Gå til indhold</a>
@@ -180,7 +181,7 @@ def contact_band():
 </div></section>"""
 
 
-HOME = page("", "Jannie Buch Thorborg – iværksætter og hotelejer på Bornholm",
+HOME = page("", "Jannie Buch Thorborg | Iværksætter og hotelejer på Bornholm",
  "Jannie Buch Thorborg er iværksætter, IT-nørd og hotelejer i Gudhjem på Bornholm – bag Klippen Hotel, baren Jylkat, butikken Førder og Therns Hostel.",
  f"""<section class="hero">
 <img class="bg" src="{L(IMG + 'gudhjem-havn.jpg')}" alt="Gudhjem havn set fra luften" fetchpriority="high">
@@ -228,8 +229,8 @@ HOME = page("", "Jannie Buch Thorborg – iværksætter og hotelejer på Bornhol
 
 {contact_band()}""", dark_top=True)
 
-OM = page("om-jannie", "Om Jannie – Jannie Buch Thorborg",
- "Om Jannie Buch Thorborg: opvokset med hotel og restauranter i Blåvand, IT og netværk, virksomheder i Tyskland, Thailand og Spanien – og i dag hoteller, bar og butik i Gudhjem.",
+OM = page("om-jannie", "Om Jannie | Jannie Buch Thorborg",
+ "Om Jannie Buch Thorborg: opvokset med hotel og restauranter i Blåvand, IT og netværk, firmaer i Tyskland, Thailand og Spanien og i dag hoteller i Gudhjem.",
  f"""<section class="phead"><div class="wrap">
 <h1>Fra IT til iværksætteri</h1>
 <p class="lede">Jeg er iværksætteren, der aldrig rigtig har holdt mig til én branche. Fra netværk og systemer til møbler, markedsføring og i dag hoteldrift på Bornholm. Den røde tråd er nysgerrighed på, hvordan ting hænger sammen – og lyst til at bygge dem selv.</p>
@@ -254,8 +255,8 @@ OM = page("om-jannie", "Om Jannie – Jannie Buch Thorborg",
 </div></section>
 {contact_band()}""")
 
-STEDER = page("mine-steder", "Mine steder – Jannie Buch Thorborg",
- "Stederne Jannie Buch Thorborg er med til at skabe på Bornholm: Klippen Hotel, Bistro La Roche, baren Jylkat, Klippen Fitness, butikken Førder og Therns Hostel i Gudhjem. Og Amino, Capino, Saxis og Founderbasen.",
+STEDER = page("mine-steder", "Mine steder | Jannie Buch Thorborg",
+ "Jannie Buch Thorborgs steder i Gudhjem: Klippen Hotel, La Roche, Jylkat, Klippen Fitness, Førder og Therns Hostel. Og Amino, Capino, Saxis og Founderbasen.",
  f"""<section class="phead"><div class="wrap">
 <h1>Stederne jeg er med til at skabe</h1>
 <p class="lede">Hvert sted har sit eget udtryk og sin egen historie. Det, de har til fælles, er at jeg udvikler dem sammen med mit team.</p>
@@ -276,7 +277,7 @@ STEDER = page("mine-steder", "Mine steder – Jannie Buch Thorborg",
 {contact_band()}""")
 
 POSTS = [
-    dict(slug="julekalender", dato="28. november 2026", iso="2026-11-28",
+    dict(slug="julekalender", dato="28. november 2026", iso="2026-11-28", seo="Gudhjem tegnet som julekalender",
          titel="Jeg har tegnet Gudhjem som en gammeldags julekalender",
          intro="I år har Klippen Hotel en julekalender på nettet med 24 låger, 24 små historier fra Gudhjem og en præmie hver dag. Jeg har bygget den med AI.",
          tekst="""<p>Jeg ville gerne lave en julekalender, der ligner de gamle danske papkalendere med nisser, juletræer og julemænd. Ikke noget, der ligner AI. Noget, man får lyst til at åbne hver morgen.</p>
@@ -293,7 +294,7 @@ POSTS = [
 <p>Før havde sådan en kalender krævet et bureau og en programmør. Nu kunne jeg lave den selv, på vores egen måde.</p>
 <p>Kalenderen åbner 1. december på <a href="https://www.hotelklippen.com/julekalender">hotelklippen.com/julekalender</a>. Du kan allerede nu skrive dig op, så du får besked, når den første låge åbner.</p>
 <p>Du kan se alle mine steder <a href="/mine-steder">her</a>.</p>"""),
-    dict(slug="founderbasen", dato="21. november 2026", iso="2026-11-21",
+    dict(slug="founderbasen", dato="21. november 2026", iso="2026-11-21", seo="Founderbasen: find en medstifter",
          titel="Founderbasen: hvor iværksættere finder deres forretningspartner",
          intro="Mange gode idéer bliver aldrig til noget, fordi den, der har idéen, står alene. Derfor har Martin og jeg lavet Founderbasen.",
          tekst="""<p>Jeg har aldrig bygget noget alene. Hotellerne i Gudhjem, baren, butikken – det hele er lavet sammen med andre, og først og fremmest sammen med Martin. Vi er gode til hver vores ting, og det er netop derfor, det virker.</p>
@@ -307,7 +308,7 @@ POSTS = [
 <h2>AI hjælper med at blive fundet</h2>
 <p>Ligesom med hotellerne bruger jeg AI til at gøre Founderbasen synlig: guides, søgeord og sider, der gør det lettere for både Google og AI-tjenester som ChatGPT at forstå, hvad siden kan.</p>
 <p>Leder du selv efter en forretningspartner, så <a href="https://founderbasen.dk/opret/">opret en gratis profil</a>. Og kender du en, der går rundt med en god idé, så send dem gerne videre.</p>"""),
-    dict(slug="ai-laeser-vores-anmeldelser", dato="18. november 2026", iso="2026-11-18",
+    dict(slug="ai-laeser-vores-anmeldelser", dato="18. november 2026", iso="2026-11-18", seo="AI læser alle vores anmeldelser",
          titel="AI læser alle vores anmeldelser – hver eneste dag",
          intro="Vi får anmeldelser på Google, Booking.com, Tripadvisor og mange andre steder. Jeg har bygget et dashboard med AI, der holder styr på dem alle.",
          tekst="""<p>Når man har tre hoteller under <a href="https://www.hotelklippen.com">Klippen Hotel</a>, baren <a href="https://jylkat-bar.dk/">Jylkat</a> og butikken <a href="https://foerder.dk/">Førder</a>, får man mange anmeldelser. På Google, Booking.com, Tripadvisor og flere til. Det er svært at holde øje med det hele, når man også skal passe gæsterne.</p>
@@ -323,7 +324,7 @@ POSTS = [
 <p>Anmeldelser er det første, mange gæster læser, før de booker. Når hver eneste anmeldelse bliver set og får et svar, kan gæsterne mærke, at vi lytter.</p>
 <p>Og mine medarbejdere kan bruge deres tid på gæsterne i stedet for at hoppe rundt mellem en masse forskellige sider.</p>
 <p>Du kan se alle mine steder <a href="/mine-steder">her</a>. Vil du høre mere om, hvordan jeg gjorde, så skriv endelig til mig.</p>"""),
-    dict(slug="eget-gavekortsystem", dato="16. november 2026", iso="2026-11-16",
+    dict(slug="eget-gavekortsystem", dato="16. november 2026", iso="2026-11-16", seo="Mit eget gavekortsystem med AI",
          titel="Jeg har bygget mit eget gavekortsystem – og det gør lidt ondt",
          intro="Jeg har solgt vores gavekort gennem Life Peaks og været rigtig glad for det. Nu har jeg bygget mit eget på en dag med AI.",
          tekst="""<p>Jeg har solgt vores gavekort gennem Life Peaks, og jeg har været rigtig glad for dem. Det har virket, de har været søde at have med at gøre, og jeg har anbefalet dem til andre.</p>
@@ -341,16 +342,26 @@ POSTS = [
 
 
 def post_page(p):
-    return page("historier/" + p["slug"], p["titel"] + " – Jannie Buch Thorborg", p["intro"],
+    url = DOMAIN + "/historier/" + p["slug"]
+    art = {"@type": "BlogPosting", "@id": url + "#artikel", "headline": p["titel"], "description": p["intro"],
+           "datePublished": p["iso"], "dateModified": p["iso"], "inLanguage": "da", "url": url, "mainEntityOfPage": url,
+           "image": DOMAIN + IMG + "gudhjem-havn.jpg", "author": {"@id": DOMAIN + "/#jannie"}, "publisher": {"@id": DOMAIN + "/#jannie"}}
+    andre = [q for q in POSTS if q["slug"] != p["slug"]]
+    flere = "".join(f'<a class="pcard" href="{L("/historier/" + q["slug"])}"><time datetime="{q["iso"]}">{q["dato"]}</time><h2>{q["titel"]}</h2><p>{q["intro"]}</p><span class="more">Læs historien</span></a>' for q in andre)
+    return page("historier/" + p["slug"], p["seo"] + " | Jannie Buch Thorborg", p["intro"],
  f"""<article class="post"><div class="wrap narrow-wrap">
 <p class="crumb"><a href="{L('/historier')}">Historier</a> · <time datetime="{p['iso']}">{p['dato']}</time></p>
 <h1>{p['titel']}</h1>
 <div class="post-body">{p['tekst']}</div>
 <p class="post-end"><a class="btn" href="mailto:{EMAIL}">Skriv til mig</a></p>
-</div></article>""")
+</div></article>
+<section class="more-posts"><div class="wrap">
+<div class="head"><h2>Flere historier</h2><a class="more" href="{L('/historier')}">Alle historier</a></div>
+<div class="postlist">{flere}</div>
+</div></section>""", og_type="article", extra_ld=art)
 
 
-HIST = page("historier", "Historier – Jannie Buch Thorborg",
+HIST = page("historier", "Historier | Jannie Buch Thorborg",
  "Jannie Buch Thorborg skriver om iværksætteri, hotellerne i Gudhjem og hvordan hun bruger AI i sine egne virksomheder.",
  f"""<section class="phead"><div class="wrap">
 <h1>Historier</h1>
@@ -360,8 +371,8 @@ HIST = page("historier", "Historier – Jannie Buch Thorborg",
 <div class="postlist">{''.join(f'<a class="pcard" href="{L("/historier/" + p["slug"])}"><time datetime="{p["iso"]}">{p["dato"]}</time><h2>{p["titel"]}</h2><p>{p["intro"]}</p><span class="more">Læs historien</span></a>' for p in POSTS)}</div>
 </div></section>""")
 
-PRESSE = page("presse", "Presse – Jannie Buch Thorborg",
- "Pressemateriale om Jannie Buch Thorborg: kort og lang bio, fakta, pressebilleder og kontakt.",
+PRESSE = page("presse", "Presse | Jannie Buch Thorborg",
+ "Pressemateriale om Jannie Buch Thorborg: kort og lang bio, fakta og pressebilleder, som du må bruge. Hun stiller gerne op om Gudhjem, iværksætteri og AI.",
  f"""<section class="phead"><div class="wrap">
 <h1>Presse</h1>
 <p class="lede">Jeg stiller gerne op, når det handler om hotellerne i Gudhjem, turisme på Bornholm, iværksætteri eller AI i små virksomheder. Jeg har blandt andet medvirket i Deadline, Go' morgen Danmark og mange gange i lokal-tv og radio.</p>
@@ -393,7 +404,7 @@ PRESSE = page("presse", "Presse – Jannie Buch Thorborg",
 </div>
 </div></section>""")
 
-KONTAKT = page("kontakt", "Kontakt – Jannie Buch Thorborg",
+KONTAKT = page("kontakt", "Kontakt | Jannie Buch Thorborg",
  "Kontakt Jannie Buch Thorborg om samarbejde, presse eller hendes virksomheder på jannie@hotelklippen.dk.",
  f"""<section class="phead"><div class="wrap">
 <h1>Kontakt</h1>
@@ -405,7 +416,7 @@ KONTAKT = page("kontakt", "Kontakt – Jannie Buch Thorborg",
 <div class="kbox"><h2>Følg med</h2><ul class="slist">{''.join(f'<li><a href="{u}" rel="me noopener">{n}</a></li>' for n, u in SOME)}</ul></div>
 </div></section>""")
 
-NOTFOUND = page("404", "Siden findes ikke – Jannie Buch Thorborg", "Siden findes ikke.",
+NOTFOUND = page("404", "Siden findes ikke | Jannie Buch Thorborg", "Siden findes ikke.",
  f"""<section class="phead"><div class="wrap"><h1>Siden findes ikke</h1>
 <p class="lede">Linket virker ikke længere, eller adressen er skrevet forkert.</p>
 <div class="btns"><a class="btn" href="{L('/')}">Gå til forsiden</a></div></div></section>""")
