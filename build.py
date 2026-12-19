@@ -347,7 +347,9 @@ def post_page(p):
            "datePublished": p["iso"], "dateModified": p["iso"], "inLanguage": "da", "url": url, "mainEntityOfPage": url,
            "image": DOMAIN + IMG + "gudhjem-havn.jpg", "author": {"@id": DOMAIN + "/#jannie"}, "publisher": {"@id": DOMAIN + "/#jannie"}}
     andre = [q for q in POSTS if q["slug"] != p["slug"]]
-    flere = "".join(f'<a class="pcard" href="{L("/historier/" + q["slug"])}"><time datetime="{q["iso"]}">{q["dato"]}</time><h2>{q["titel"]}</h2><p>{q["intro"]}</p><span class="more">Læs historien</span></a>' for q in andre)
+    # Datoen i "Flere historier" er almindelig tekst, ikke <time>: ellers læser Ahrefs den som sidens egen dato.
+    # class="crumb" giver samme udseende som ".pcard time" uden at røre site.css.
+    flere = "".join(f'<a class="pcard" href="{L("/historier/" + q["slug"])}"><span class="crumb">{q["dato"]}</span><h2>{q["titel"]}</h2><p>{q["intro"]}</p><span class="more">Læs historien</span></a>' for q in andre)
     return page("historier/" + p["slug"], p["seo"] + " | Jannie Buch Thorborg", p["intro"],
  f"""<article class="post"><div class="wrap narrow-wrap">
 <p class="crumb"><a href="{L('/historier')}">Historier</a> · <time datetime="{p['iso']}">{p['dato']}</time></p>
