@@ -7,6 +7,7 @@ assets/img/gudhjem-havn.jpg
 assets/img/klippen-terrasse.jpg
 assets/img/solnedgang.jpg
 assets/site.css
+g1urmnkvqppk3em8bj46uu9qwgnpw2sb.txt
 historier.html
 historier/ai-laeser-vores-anmeldelser.html
 historier/eget-gavekortsystem.html

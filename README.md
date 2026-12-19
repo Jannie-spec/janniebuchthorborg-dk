@@ -13,3 +13,6 @@ Statistik: Cloudflare Web Analytics (ingen cookies, intet cookie-banner).
 Aidas filer gemmes på webhotellet i `/_aida-backup/` (spærret for besøgende).
 
 Portrætbillederne (assets/img/jannie-*.jpg) er hentet fra Jannies Instagram og ligger kun på serveren, ikke i repoet. Upload dist/ overskriver dem ikke.
+
+## IndexNow
+Nøglefilen `g1urmnkvqppk3em8bj46uu9qwgnpw2sb.txt` i roden bruges af Ahrefs (Site Audit, projekt 10873369) og til at melde ændrede sider til api.indexnow.org. Den må ikke slettes og skal med ved en flytning.
